@@ -13,6 +13,8 @@
 @rem See the License for the specific language governing permissions and
 @rem limitations under the License.
 @rem
+@rem SPDX-License-Identifier: Apache-2.0
+@rem
 
 @if "%DEBUG%"=="" @echo off
 @rem ##########################################################################
@@ -21,8 +23,8 @@
 @rem
 @rem ##########################################################################
 
-@rem Set local scope for the variables with windows NT shell
-if "%OS%"=="Windows_NT" setlocal
+@rem Set local scope for the variables, and ensure extensions are enabled
+setlocal EnableExtensions
 
 set DIRNAME=%~dp0
 if "%DIRNAME%"=="" set DIRNAME=.
@@ -43,13 +45,13 @@ set JAVA_EXE=java.exe
 %JAVA_EXE% -version >NUL 2>&1
 if %ERRORLEVEL% equ 0 goto execute
 
-echo.
-echo ERROR: JAVA_HOME is not set and no 'java' command could be found in your PATH.
-echo.
-echo Please set the JAVA_HOME variable in your environment to match the
-echo location of your Java installation.
+echo. 1>&2
+echo ERROR: JAVA_HOME is not set and no 'java' command could be found in your PATH. 1>&2
+echo. 1>&2
+echo Please set the JAVA_HOME variable in your environment to match the 1>&2
+echo location of your Java installation. 1>&2
 
-goto fail
+"%COMSPEC%" /c exit 1
 
 :findJavaFromJavaHome
 set JAVA_HOME=%JAVA_HOME:"=%
@@ -57,36 +59,25 @@ set JAVA_EXE=%JAVA_HOME%/bin/java.exe
 
 if exist "%JAVA_EXE%" goto execute
 
-echo.
-echo ERROR: JAVA_HOME is set to an invalid directory: %JAVA_HOME%
-echo.
-echo Please set the JAVA_HOME variable in your environment to match the
-echo location of your Java installation.
+echo. 1>&2
+echo ERROR: JAVA_HOME is set to an invalid directory: %JAVA_HOME% 1>&2
+echo. 1>&2
+echo Please set the JAVA_HOME variable in your environment to match the 1>&2
+echo location of your Java installation. 1>&2
 
-goto fail
+"%COMSPEC%" /c exit 1
 
 :execute
 @rem Setup the command line
 
-set CLASSPATH=%APP_HOME%\lib\MyClock.jar;%APP_HOME%\lib\javafx-fxml-17.0.7-win.jar;%APP_HOME%\lib\javafx-fxml-17.0.7-mac.jar;%APP_HOME%\lib\javafx-fxml-17.0.7-linux.jar;%APP_HOME%\lib\javafx-controls-17.0.7-win.jar;%APP_HOME%\lib\javafx-controls-17.0.7-mac.jar;%APP_HOME%\lib\javafx-controls-17.0.7-linux.jar;%APP_HOME%\lib\javafx-controls-17.0.7.jar;%APP_HOME%\lib\javafx-graphics-17.0.7-win.jar;%APP_HOME%\lib\javafx-graphics-17.0.7-mac.jar;%APP_HOME%\lib\javafx-graphics-17.0.7-linux.jar;%APP_HOME%\lib\javafx-graphics-17.0.7.jar;%APP_HOME%\lib\javafx-base-17.0.7-win.jar;%APP_HOME%\lib\javafx-base-17.0.7-mac.jar;%APP_HOME%\lib\javafx-base-17.0.7-linux.jar;%APP_HOME%\lib\javafx-base-17.0.7.jar
+set CLASSPATH=%APP_HOME%\lib\MyClock.jar;%APP_HOME%\lib\javafx-fxml-17.0.7-win.jar;%APP_HOME%\lib\javafx-fxml-17.0.7-mac.jar;%APP_HOME%\lib\javafx-fxml-17.0.7-linux.jar;%APP_HOME%\lib\javafx-controls-17.0.7-win.jar;%APP_HOME%\lib\javafx-controls-17.0.7-mac.jar;%APP_HOME%\lib\javafx-controls-17.0.7-linux.jar;%APP_HOME%\lib\javafx-controls-17.0.7.jar;%APP_HOME%\lib\javafx-graphics-17.0.7-win.jar;%APP_HOME%\lib\javafx-graphics-17.0.7-mac.jar;%APP_HOME%\lib\javafx-graphics-17.0.7-linux.jar;%APP_HOME%\lib\javafx-graphics-17.0.7.jar;%APP_HOME%\lib\javafx-base-17.0.7-win.jar;%APP_HOME%\lib\javafx-base-17.0.7-mac.jar;%APP_HOME%\lib\javafx-base-17.0.7-linux.jar;%APP_HOME%\lib\javafx-base-17.0.7.jar;%APP_HOME%\lib\guava-33.5.0-jre.jar;%APP_HOME%\lib\failureaccess-1.0.3.jar;%APP_HOME%\lib\listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar;%APP_HOME%\lib\jspecify-1.0.0.jar;%APP_HOME%\lib\error_prone_annotations-2.41.0.jar;%APP_HOME%\lib\j2objc-annotations-3.1.jar
 
 
 @rem Execute MyClock
-"%JAVA_EXE%" %DEFAULT_JVM_OPTS% %JAVA_OPTS% %MY_CLOCK_OPTS%  -classpath "%CLASSPATH%" myclock.logic.StopWatch %*
+@rem endlocal doesn't take effect until after the line is parsed and variables are expanded
+@rem which allows us to clear the local environment before executing the java command
+endlocal & "%JAVA_EXE%" %DEFAULT_JVM_OPTS% %JAVA_OPTS% %MY_CLOCK_OPTS%  -classpath "%CLASSPATH%" Launcher %* & call :exitWithErrorLevel
 
-:end
-@rem End local scope for the variables with windows NT shell
-if %ERRORLEVEL% equ 0 goto mainEnd
-
-:fail
-rem Set variable MY_CLOCK_EXIT_CONSOLE if you need the _script_ return code instead of
-rem the _cmd.exe /c_ return code!
-set EXIT_CODE=%ERRORLEVEL%
-if %EXIT_CODE% equ 0 set EXIT_CODE=1
-if not ""=="%MY_CLOCK_EXIT_CONSOLE%" exit %EXIT_CODE%
-exit /b %EXIT_CODE%
-
-:mainEnd
-if "%OS%"=="Windows_NT" endlocal
-
-:omega
+:exitWithErrorLevel
+@rem Use "%COMSPEC%" /c exit to allow operators to work properly in scripts
+"%COMSPEC%" /c exit %ERRORLEVEL%

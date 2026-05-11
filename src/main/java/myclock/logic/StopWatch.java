@@ -1,6 +1,7 @@
 package myclock.logic;
 
 public class StopWatch {
+    
     private long startTime;
     private long stopTime;
     private boolean running;
@@ -15,7 +16,6 @@ public class StopWatch {
         this.running = false;
     }
 
-    // elaspsed time in milliseconds
     public long getElapsedTime() {
         long elapsed;
         if (running) {
